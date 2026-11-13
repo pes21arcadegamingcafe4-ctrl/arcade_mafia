@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Plus, X, Clapperboard, Users } from 'lucide-react';
+import { Play, Plus, X, Clapperboard, Users, Wifi, WifiOff } from 'lucide-react';
 import { fetchScenarios, fetchRoles, createGame, buildScenarioWithRoles } from '@/lib/api';
 import { shuffle } from '@/lib/shuffle';
-import type { Scenario, Role, ScenarioWithRoles } from '@/types';
+import type { Scenario, Role, ScenarioWithRoles, GameMode } from '@/types';
+
+function generateJoinCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 5; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
 
 export function NewGame() {
   const navigate = useNavigate();
@@ -11,6 +20,7 @@ export function NewGame() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [gameName, setGameName] = useState('');
+  const [mode, setMode] = useState<GameMode>('offline');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
   const [playerNames, setPlayerNames] = useState<string[]>(['']);
   const [starting, setStarting] = useState(false);
@@ -71,6 +81,8 @@ export function NewGame() {
         player_names: validPlayers,
         role_assignments: assignments,
         status: 'playing',
+        mode,
+        join_code: mode === 'online' ? generateJoinCode() : null,
       });
 
       navigate(`/game/${game.id}/distribution`);
@@ -102,6 +114,36 @@ export function NewGame() {
         </div>
 
         <div>
+          <label className="block text-sm text-gray-400 mb-2">حالت بازی</label>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => setMode('offline')}
+              className={`flex flex-col items-center gap-2 py-4 rounded-xl border-2 transition-all ${
+                mode === 'offline'
+                  ? 'border-gold-500 bg-gold-500/10 text-white'
+                  : 'border-navy-600 bg-navy-900 text-gray-400 hover:border-navy-500'
+              }`}
+            >
+              <WifiOff className="w-6 h-6" />
+              <span className="font-bold text-sm">آفلاین (گرداننده)</span>
+              <span className="text-xs text-gray-500">دست بین بازیکنان بچرخه</span>
+            </button>
+            <button
+              onClick={() => setMode('online')}
+              className={`flex flex-col items-center gap-2 py-4 rounded-xl border-2 transition-all ${
+                mode === 'online'
+                  ? 'border-ice-500 bg-ice-500/10 text-white'
+                  : 'border-navy-600 bg-navy-900 text-gray-400 hover:border-navy-500'
+              }`}
+            >
+              <Wifi className="w-6 h-6" />
+              <span className="font-bold text-sm">آنلاین (اتاق)</span>
+              <span className="text-xs text-gray-500">هر بازیکن با گوشی خودش</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
           <label className="block text-sm text-gray-400 mb-2">انتخاب سناریو</label>
           <div className="space-y-2">
             <div className="flex items-center gap-2 p-3 rounded-xl bg-navy-900 border border-navy-600">
@@ -120,7 +162,7 @@ export function NewGame() {
               </select>
             </div>
             {detailedScenario && (
-              <div className="flex items-center gap-4 text-sm text-gray-400 px-1">
+              <div className="flex items-center gap-3 text-sm text-gray-400 px-1 flex-wrap">
                 <span className="flex items-center gap-1">
                   <Users className="w-4 h-4 text-ice-400" />
                   {requiredPlayers} بازیکن
@@ -128,6 +170,14 @@ export function NewGame() {
                 <span className="text-gold-500">
                   {detailedScenario.roles.filter((r) => r.role.side === 'mafia').reduce((s, r) => s + r.count, 0)} مافیا
                 </span>
+                {(() => {
+                  const ind = detailedScenario.roles.filter((r) => r.role.side === 'independent').reduce((s, r) => s + r.count, 0);
+                  return ind > 0 ? <span className="text-emerald-400">{ind} مستقل</span> : null;
+                })()}
+                {(() => {
+                  const fc = detailedScenario.roles.filter((r) => r.role.side === 'faceless').reduce((s, r) => s + r.count, 0);
+                  return fc > 0 ? <span className="text-fuchsia-400">{fc} بی‌چهره</span> : null;
+                })()}
               </div>
             )}
           </div>
@@ -173,6 +223,12 @@ export function NewGame() {
           <p className="text-sm text-gold-500">
             تعداد بازیکنان باید {requiredPlayers} نفر باشد ({playerCount} نفر وارد شده)
           </p>
+        )}
+
+        {mode === 'online' && detailedScenario && playerCount === requiredPlayers && (
+          <div className="p-3 rounded-xl bg-ice-500/10 border border-ice-500/30 text-sm text-ice-300">
+            بعد از شروع بازی، یک کد اتاق ساخته میشه تا بازیکنا با اون کد وارد بشن و روی گوشی خودشون نقششون رو ببینن.
+          </div>
         )}
       </div>
 

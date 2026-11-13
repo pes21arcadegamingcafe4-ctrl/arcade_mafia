@@ -58,6 +58,18 @@ export async function fetchGames(): Promise<Game[]> {
   return data ?? [];
 }
 
+export async function fetchGame(id: string): Promise<Game | null> {
+  const { data, error } = await supabase.from('games').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchGameByCode(code: string): Promise<Game | null> {
+  const { data, error } = await supabase.from('games').select('*').eq('join_code', code.toUpperCase()).eq('mode', 'online').maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function createGame(game: Omit<Game, 'id' | 'created_at'>): Promise<Game> {
   const { data, error } = await supabase.from('games').insert(game).select().single();
   if (error) throw error;

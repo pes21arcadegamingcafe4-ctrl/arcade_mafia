@@ -8,6 +8,7 @@ import { ScenarioEditor } from '@/pages/ScenarioEditor';
 import { NewGame } from '@/pages/NewGame';
 import { RoleDistribution } from '@/pages/RoleDistribution';
 import { GamePlay } from '@/pages/GamePlay';
+import { JoinGame } from '@/pages/JoinGame';
 import { SettingsPage } from '@/pages/SettingsPage';
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/new-game" element={<NewGame />} />
             <Route path="/game/:id" element={<GamePlay />} />
             <Route path="/game/:id/distribution" element={<RoleDistribution />} />
+            <Route path="/join" element={<JoinGame />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Routes>
         </main>

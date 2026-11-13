@@ -1,4 +1,4 @@
-export type Side = 'mafia' | 'citizen';
+export type Side = 'mafia' | 'citizen' | 'independent' | 'faceless';
 
 export interface Role {
   id: string;
@@ -30,6 +30,7 @@ export interface RoleAssignment {
 }
 
 export type GameStatus = 'setup' | 'playing' | 'finished';
+export type GameMode = 'offline' | 'online';
 
 export interface Game {
   id: string;
@@ -38,6 +39,8 @@ export interface Game {
   player_names: string[];
   role_assignments: RoleAssignment[];
   status: GameStatus;
+  mode: GameMode;
+  join_code: string | null;
   created_at: string;
 }
 

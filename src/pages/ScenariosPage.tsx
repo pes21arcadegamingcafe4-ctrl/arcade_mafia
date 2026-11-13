@@ -89,13 +89,23 @@ export function ScenariosPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-sm">
+                <div className="flex items-center gap-3 text-sm flex-wrap">
                   <span className="flex items-center gap-1 text-ice-400">
                     <Users className="w-4 h-4" />
                     {detailed.totalPlayers} بازیکن
                   </span>
                   <span className="text-gold-500">{mafiaCount} مافیا</span>
-                  <span className="text-ice-400">{detailed.totalPlayers - mafiaCount} شهروند</span>
+                  <span className="text-ice-400">
+                    {detailed.roles.filter((r) => r.role.side === 'citizen').reduce((s, r) => s + r.count, 0)} شهروند
+                  </span>
+                  {(() => {
+                    const ind = detailed.roles.filter((r) => r.role.side === 'independent').reduce((s, r) => s + r.count, 0);
+                    return ind > 0 ? <span className="text-emerald-400">{ind} مستقل</span> : null;
+                  })()}
+                  {(() => {
+                    const fc = detailed.roles.filter((r) => r.role.side === 'faceless').reduce((s, r) => s + r.count, 0);
+                    return fc > 0 ? <span className="text-fuchsia-400">{fc} بی‌چهره</span> : null;
+                  })()}
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-2">

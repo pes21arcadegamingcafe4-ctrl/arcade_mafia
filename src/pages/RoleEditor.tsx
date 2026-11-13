@@ -76,16 +76,20 @@ export function RoleEditor() {
 
         <div>
           <label className="block text-sm text-gray-400 mb-2">طرف</label>
-          <div className="flex gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {SIDES.map((s) => (
               <button
                 key={s.value}
                 onClick={() => setSide(s.value)}
-                className={`flex-1 py-3 rounded-xl font-bold transition-all ${
+                className={`py-3 rounded-xl font-bold transition-all ${
                   side === s.value
                     ? s.value === 'mafia'
                       ? 'bg-gold-500 text-white shadow-gold-glow'
-                      : 'bg-ice-500 text-white'
+                      : s.value === 'citizen'
+                      ? 'bg-ice-500 text-white'
+                      : s.value === 'independent'
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-fuchsia-500 text-white'
                     : 'bg-navy-700 text-gray-400 hover:bg-navy-600'
                 }`}
               >

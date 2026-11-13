@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Check } from 'lucide-react';
-import { fetchGames, fetchRoles } from '@/lib/api';
+import { ArrowRight, Eye, EyeOff, Check, KeyRound, Wifi, Copy } from 'lucide-react';
+import { fetchGame, fetchRoles } from '@/lib/api';
 import { RoleImage } from '@/components/RoleImage';
-import { getSideLabel, getSideColor } from '@/lib/sides';
+import { getSideLabel, getSideColor, getSideBorderColor } from '@/lib/sides';
 import type { Game, Role } from '@/types';
 
 export function RoleDistribution() {
@@ -15,11 +15,11 @@ export function RoleDistribution() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [seenPlayers, setSeenPlayers] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    Promise.all([fetchGames(), fetchRoles()])
-      .then(([games, r]) => {
-        const g = games.find((gm) => gm.id === id);
+    Promise.all([fetchGame(id!), fetchRoles()])
+      .then(([g, r]) => {
         if (g) {
           setGame(g);
           setRoles(r);
@@ -39,6 +39,15 @@ export function RoleDistribution() {
 
   const assignments = game.role_assignments;
   const total = assignments.length;
+  const isOnline = game.mode === 'online';
+
+  const copyCode = () => {
+    if (game.join_code) {
+      navigator.clipboard?.writeText(game.join_code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   if (currentIndex >= total) {
     return (
@@ -48,6 +57,11 @@ export function RoleDistribution() {
         </div>
         <h2 className="text-2xl font-bold text-white">پخش نقش‌ها کامل شد</h2>
         <p className="text-gray-400">همه بازیکنان نقش خود را دیدند</p>
+        {isOnline && (
+          <p className="text-sm text-ice-300 text-center max-w-sm">
+            بازیکن‌ها میتونن anytime با کد اتاق وارد بشن و نقششون رو دوباره ببینن
+          </p>
+        )}
         <button
           onClick={() => navigate(`/game/${game.id}`)}
           className="btn-primary flex items-center gap-2"
@@ -71,6 +85,30 @@ export function RoleDistribution() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 animate-fade-in">
+      {isOnline && game.join_code && (
+        <div className="w-full max-w-sm mb-2">
+          <div className="card flex items-center gap-3 border-ice-500/30">
+            <div className="w-10 h-10 rounded-xl bg-ice-500/20 flex items-center justify-center">
+              <Wifi className="w-5 h-5 text-ice-400" />
+            </div>
+            <div className="flex-1">
+              <p className="text-xs text-gray-500">کد اتاق بازیکن‌ها</p>
+              <p className="text-2xl font-bold text-white tracking-widest" dir="ltr">{game.join_code}</p>
+            </div>
+            <button
+              onClick={copyCode}
+              className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-navy-700 transition-colors"
+              title="کپی کد"
+            >
+              {copied ? <Check className="w-5 h-5 text-green-400" /> : <Copy className="w-5 h-5" />}
+            </button>
+          </div>
+          <p className="text-xs text-gray-500 text-center mt-2">
+            بازیکن‌ها از صفحه «ورود به اتاق» با این کد وارد میشن و روی گوشی خودشون نقششون رو می‌بینن
+          </p>
+        </div>
+      )}
+
       <div className="text-center">
         <p className="text-gray-500 text-sm mb-1">بازیکن {currentIndex + 1} از {total}</p>
         <h2 className="text-3xl font-bold text-white">{playerName}</h2>
@@ -87,7 +125,7 @@ export function RoleDistribution() {
             <p className="text-gray-600 text-sm">مطمئن شو فقط خودت می‌بینی</p>
           </button>
         ) : (
-          <div className="w-full aspect-[3/4] rounded-3xl bg-gradient-to-br from-navy-700 to-navy-900 border-2 border-gold-500 flex flex-col items-center justify-center gap-4 animate-scale-in p-6">
+          <div className={`w-full aspect-[3/4] rounded-3xl bg-gradient-to-br from-navy-700 to-navy-900 border-2 ${getSideBorderColor(role?.side ?? 'citizen')} flex flex-col items-center justify-center gap-4 animate-scale-in p-6`}>
             {role && <RoleImage role={role} size="lg" />}
             <h3 className="text-2xl font-bold text-white">{role?.name}</h3>
             <p className={`text-lg font-bold ${getSideColor(role?.side ?? 'citizen')}`}>

@@ -81,6 +81,8 @@ export function ScenarioEditor() {
 
   const mafiaRoles = roles.filter((r) => r.side === 'mafia');
   const citizenRoles = roles.filter((r) => r.side === 'citizen');
+  const independentRoles = roles.filter((r) => r.side === 'independent');
+  const facelessRoles = roles.filter((r) => r.side === 'faceless');
 
   const renderRoleSection = (sectionRoles: Role[], side: Side, label: string, color: string) => (
     <div>
@@ -158,6 +160,8 @@ export function ScenarioEditor() {
       <div className="card space-y-4">
         {renderRoleSection(mafiaRoles, 'mafia', 'نقش‌های مافیا', 'text-gold-500')}
         {renderRoleSection(citizenRoles, 'citizen', 'نقش‌های شهروند', 'text-ice-400')}
+        {independentRoles.length > 0 && renderRoleSection(independentRoles, 'independent', 'نقش‌های مستقل', 'text-emerald-400')}
+        {facelessRoles.length > 0 && renderRoleSection(facelessRoles, 'faceless', 'نقش‌های بی‌چهره', 'text-fuchsia-400')}
       </div>
 
       <div className="card flex items-center justify-between">

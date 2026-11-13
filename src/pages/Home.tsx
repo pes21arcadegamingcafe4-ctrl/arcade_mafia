@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Users, Clapperboard, ChevronLeft, TrendingUp } from 'lucide-react';
+import { Play, Users, Clapperboard, ChevronLeft, TrendingUp, Wifi } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { fetchGames, fetchRoles, fetchScenarios } from '@/lib/api';
 import type { Game, Role, Scenario } from '@/types';
@@ -33,11 +33,18 @@ export function Home() {
       gradient: 'from-gold-500 to-gold-700',
     },
     {
+      to: '/join',
+      icon: Wifi,
+      title: 'ورود به اتاق',
+      desc: 'با کد اتاق وارد شو و نقشت رو ببین',
+      gradient: 'from-ice-500 to-ice-400',
+    },
+    {
       to: '/roles',
       icon: Users,
       title: 'مدیریت نقش‌ها',
       desc: `${roles.length} نقش تعریف شده`,
-      gradient: 'from-ice-500 to-ice-400',
+      gradient: 'from-emerald-500 to-emerald-600',
     },
     {
       to: '/scenarios',
@@ -58,7 +65,7 @@ export function Home() {
         <p className="text-gray-400 text-lg">مدیریت حرفه‌ای بازی مافیا</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
@@ -95,7 +102,7 @@ export function Home() {
                 <div>
                   <p className="font-medium text-white">{game.name}</p>
                   <p className="text-xs text-gray-500">
-                    {game.player_names.length} بازیکن · {game.status === 'setup' ? 'در حال تنظیم' : 'در حال انجام'}
+                    {game.player_names.length} بازیکن · {game.status === 'setup' ? 'در حال تنظیم' : 'در حال انجام'}{game.mode === 'online' ? ' · آنلاین' : ''}
                   </p>
                 </div>
                 <ChevronLeft className="w-5 h-5 text-gray-600 group-hover:text-gold-500 transition-colors" />

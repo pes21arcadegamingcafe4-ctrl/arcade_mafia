@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Users, Skull, Shield, ArrowRight, Trophy, Eye } from 'lucide-react';
-import { fetchGames, fetchRoles, updateGame, deleteGame } from '@/lib/api';
+import { Users, Skull, Shield, ArrowRight, Trophy, Eye, Wifi } from 'lucide-react';
+import { fetchGame, fetchRoles, updateGame } from '@/lib/api';
 import { RoleImage } from '@/components/RoleImage';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { getSideLabel, getSideColor } from '@/lib/sides';
@@ -18,9 +18,8 @@ export function GamePlay() {
   const [confirmEnd, setConfirmEnd] = useState(false);
 
   useEffect(() => {
-    Promise.all([fetchGames(), fetchRoles()])
-      .then(([games, r]) => {
-        const g = games.find((gm) => gm.id === id);
+    Promise.all([fetchGame(id!), fetchRoles()])
+      .then(([g, r]) => {
         if (g) {
           setGame(g);
           setRoles(r);
@@ -46,6 +45,12 @@ export function GamePlay() {
   const aliveCitizens = assignments.filter(
     (a) => !eliminated.includes(a.player_name) && roles.find((r) => r.id === a.role_id)?.side === 'citizen'
   ).length;
+  const aliveIndependent = assignments.filter(
+    (a) => !eliminated.includes(a.player_name) && roles.find((r) => r.id === a.role_id)?.side === 'independent'
+  ).length;
+  const aliveFaceless = assignments.filter(
+    (a) => !eliminated.includes(a.player_name) && roles.find((r) => r.id === a.role_id)?.side === 'faceless'
+  ).length;
 
   const toggleEliminated = (name: string) => {
     setEliminated((prev) =>
@@ -64,19 +69,9 @@ export function GamePlay() {
     }
   };
 
-  const handleDeleteGame = async () => {
-    if (!game) return;
-    try {
-      await deleteGame(game.id);
-      navigate('/');
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   const winner =
     aliveMafia === 0 ? 'citizens' :
-    aliveMafia >= aliveCitizens ? 'mafia' : null;
+    aliveMafia >= aliveCitizens + aliveIndependent + aliveFaceless ? 'mafia' : null;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -96,6 +91,18 @@ export function GamePlay() {
         </button>
       </div>
 
+      {game.mode === 'online' && game.join_code && (
+        <div className="card flex items-center gap-3 border-ice-500/30">
+          <div className="w-10 h-10 rounded-xl bg-ice-500/20 flex items-center justify-center">
+            <Wifi className="w-5 h-5 text-ice-400" />
+          </div>
+          <div className="flex-1">
+            <p className="text-xs text-gray-500">کد اتاق برای بازیکن‌ها</p>
+            <p className="text-xl font-bold text-white tracking-widest" dir="ltr">{game.join_code}</p>
+          </div>
+        </div>
+      )}
+
       {winner && (
         <div className={`card text-center animate-scale-in ${winner === 'mafia' ? 'border-gold-700' : 'border-ice-500/50'}`}>
           <Trophy className={`w-12 h-12 mx-auto mb-2 ${winner === 'mafia' ? 'text-gold-500' : 'text-ice-400'}`} />
@@ -105,25 +112,47 @@ export function GamePlay() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="card flex items-center gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="card flex items-center gap-2">
           <div className="w-10 h-10 rounded-xl bg-ice-500/20 flex items-center justify-center">
             <Users className="w-5 h-5 text-ice-400" />
           </div>
           <div>
             <p className="text-2xl font-bold text-white">{aliveCitizens}</p>
-            <p className="text-xs text-gray-500">شهروندان زنده</p>
+            <p className="text-xs text-gray-500">شهروند</p>
           </div>
         </div>
-        <div className="card flex items-center gap-3">
+        <div className="card flex items-center gap-2">
           <div className="w-10 h-10 rounded-xl bg-gold-500/20 flex items-center justify-center">
             <Skull className="w-5 h-5 text-gold-500" />
           </div>
           <div>
             <p className="text-2xl font-bold text-white">{aliveMafia}</p>
-            <p className="text-xs text-gray-500">مافیا زنده</p>
+            <p className="text-xs text-gray-500">مافیا</p>
           </div>
         </div>
+        {aliveIndependent > 0 && (
+          <div className="card flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+              <Users className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{aliveIndependent}</p>
+              <p className="text-xs text-gray-500">مستقل</p>
+            </div>
+          </div>
+        )}
+        {aliveFaceless > 0 && (
+          <div className="card flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-fuchsia-500/20 flex items-center justify-center">
+              <Users className="w-5 h-5 text-fuchsia-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{aliveFaceless}</p>
+              <p className="text-xs text-gray-500">بی‌چهره</p>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="card">
